@@ -1,11 +1,11 @@
-// J13 (28 Nov 2026): CF Fogars Veterans won 1-0. Goal Andreev (assist Oscar), minute to be added. Re-runnable.
+// J13 (28 Nov 2026): CF Fogars Veterans won 1-0. Goal Andreev (assist Oscar), 90+5. Re-runnable.
 import { db, schema } from "../src/db";
 import { eq, and, inArray } from "drizzle-orm";
 
 const ROUND = 13, OURS = 1, THEIRS = 0;
 // [scorer, type, minute, assist]
 const GOALS: [string, "gol" | "gol_pen", number | null, string | null][] = [
-  ["Andreev", "gol", null, "Oscar Balleste"],
+  ["Andreev", "gol", 95, "Oscar Balleste"],
 ];
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
