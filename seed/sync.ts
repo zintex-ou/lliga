@@ -136,9 +136,11 @@ function splitName(full: string): [string, string] {
   if (p.length === 3) return [p[0], p.slice(1).join(" ")];
   return [p.slice(0, 2).join(" "), p.slice(2).join(" ")];
 }
+/** old-site spellings → our player ("given surname", normalized) */
+const PLAYER_ALIASES: Record<string, string> = { "jose franco rodriguez": "franco rodriguez delyhonny", "franco rodriguez jose": "franco rodriguez delyhonny" };
 function findPlayer(teamId: number, full: string) {
   const squad = db.select().from(schema.players).where(eq(schema.players.teamId, teamId)).all();
-  const f = norm(full);
+  const f = PLAYER_ALIASES[norm(full)] ?? norm(full);
   const exact = squad.find((x) => norm(`${x.name} ${x.surname}`) === f || norm(`${x.surname} ${x.name}`) === f)
     ?? squad.find((x) => { const s = norm(x.surname); return s && f.endsWith(s) && norm(x.name).split(" ")[0] === f.split(" ")[0]; })
     ?? squad.find((x) => { const s = norm(x.surname); return s && s.split(" ").length >= 2 && f.endsWith(s); });
