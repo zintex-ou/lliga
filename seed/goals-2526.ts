@@ -8,9 +8,9 @@ const SEASON = "2025-26";
 // [goals, fragment of the current-season player to link to (null = not in the current squad), name, surname]
 const ROWS: [number, string | null, string, string][] = [
   [24, null, "Didac", "Filigrana Berruezo"],
-  [10, "Balleste Da Silva", "Miquel", "Balleste Da Silva"],
+  [11, "Balleste Da Silva", "Miquel", "Balleste Da Silva"],
   [7, "Zinchenko", "Ievgen", "Zinchenko"],
-  [5, "Chaara", "Younes", "Chaara"],
+  [6, "Chaara", "Younes", "Chaara"],
   [4, null, "Miroslav", "Tynkaliuk"],
   [5, "Reutsa", "Denys", "Reutsa"],
   [4, "Tiurin", "Mykhailo", "Tiurin"],
@@ -26,11 +26,11 @@ const ROWS: [number, string | null, string, string][] = [
   [1, "Farafontov", "Vitalii", "Farafontov"],
   [1, "Ezequiel", "Cristian Ezequiel", "Martínez"],
   [1, "Segui", "Francisco", "Segui Martin"],
-  [2, "Clarke", "Jake", "Clarke Pulido"],
+  [3, "Clarke", "Jake", "Clarke Pulido"],
 ];
 
 // goals known match by match (last round, from the club): [match date, scorer fragments in order]; an own goal by the opponent is left without scorer
-const FIXED: [string, string[]][] = [["2026-06-13", ["Reutsa", "Clarke", "Andreev", "Zinchenko"]]];
+const FIXED: [string, string[]][] = [["2026-06-06", ["Balleste Da Silva", "Chaara", "Clarke", "Andreev", "Andreev"]], ["2026-06-13", ["Reutsa", "Clarke", "Andreev", "Zinchenko"]]];
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const season = db.select().from(schema.seasons).where(eq(schema.seasons.name, SEASON)).get();
