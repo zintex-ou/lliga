@@ -36,6 +36,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ slug: s
   const rows = standings(group.id).map((r, i) => ({ pos: i + 1, team: tinfo(r.team), pj: r.pj, w: r.w, d: r.d, l: r.l, gf: r.gf, gc: r.gc, dg: r.gf - r.gc, pts: r.pts, form: r.form }));
   const squad = teamPlayerStats(team).filter((s) => s.player.active || s.pj > 0).map((s) => ({
     id: s.player.id, name: s.player.name, surname: s.player.surname, position: s.player.position, dorsal: s.player.dorsal, photo: s.player.photo ? `/uploads/${s.player.photo}` : null,
+    birthday: s.player.dob ? s.player.dob.slice(5, 10) : null, birthYear: s.player.dob ? Number(s.player.dob.slice(0, 4)) : null, // "MM-DD" + year
     pj: s.pj, goals: s.goals, pen: s.pen, assists: s.assists, yellows: s.yellows, reds: s.reds, suspended: s.remaining,
   }));
   const staff = db.select().from(schema.staff).where(eq(schema.staff.teamId, team.id)).orderBy(asc(schema.staff.sort)).all().map((s) => ({ name: s.name, role: s.role, phone: s.phone, email: s.email }));
