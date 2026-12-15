@@ -1,11 +1,11 @@
-// Match of 12 Dec 2026: CF Fogars Veterans drew 1-1. Goal Franco (assist Stoiachenko), minute unknown. Lineup included. Re-runnable.
+// Match of 12 Dec 2026: CF Fogars Veterans drew 1-1. Goal Franco (assist Stoiachenko), 57th minute. Lineup included. Re-runnable.
 import { db, schema } from "../src/db";
 import { eq, and, inArray } from "drizzle-orm";
 
 const DATE = "2026-12-12", OURS = 1, THEIRS = 1;
 // [scorer, type, minute, assist]
 const GOALS: [string, "gol" | "gol_pen", number | null, string | null][] = [
-  ["Franco Rodriguez", "gol", null, "Stoiachenko"],
+  ["Franco Rodriguez", "gol", 57, "Stoiachenko"],
 ];
 // [player, type, minute]
 const CARDS: [string, "groga" | "vermella" | "segona_groga", number | null][] = [["Hlot", "vermella", null]];
