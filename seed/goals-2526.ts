@@ -12,7 +12,7 @@ const ROWS: [number, string | null, string, string][] = [
   [7, "Zinchenko", "Ievgen", "Zinchenko"],
   [5, "Chaara", "Younes", "Chaara"],
   [4, null, "Miroslav", "Tynkaliuk"],
-  [4, "Reutsa", "Denys", "Reutsa"],
+  [5, "Reutsa", "Denys", "Reutsa"],
   [4, "Tiurin", "Mykhailo", "Tiurin"],
   [3, "Stoiachenko", "Dmytro", "Stoiachenko"],
   [3, null, "Nikita", "Kuno"],
@@ -26,8 +26,11 @@ const ROWS: [number, string | null, string, string][] = [
   [1, "Farafontov", "Vitalii", "Farafontov"],
   [1, "Ezequiel", "Cristian Ezequiel", "Martínez"],
   [1, "Segui", "Francisco", "Segui Martin"],
-  [1, "Clarke", "Jake", "Clarke Pulido"],
+  [2, "Clarke", "Jake", "Clarke Pulido"],
 ];
+
+// goals known match by match (last round, from the club): [match date, scorer fragments in order]; an own goal by the opponent is left without scorer
+const FIXED: [string, string[]][] = [["2026-06-13", ["Reutsa", "Clarke", "Andreev", "Zinchenko"]]];
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const season = db.select().from(schema.seasons).where(eq(schema.seasons.name, SEASON)).get();
@@ -79,8 +82,19 @@ for (const m of matches) {
 const total = [...cap.values()].reduce((a, b) => a + b, 0), want = ids.reduce((a, x) => a + x.goals, 0);
 console.log(`season ${SEASON}: ${matches.length} matches, ${total} goals without scorer, ${want} goals in the table`);
 
-// 3. spread goals: each scorer's goals go to successive matches with capacity (round-robin over the season)
+// 3a. goals with a known match first
 let sort = 100, placed = 0, pending = 0;
+for (const [date, who] of FIXED) {
+  const m = matches.find((x) => (x.date ?? rid.get(x.roundId)!.date) === date);
+  if (!m) { console.log(`? no match on ${date}`); continue; }
+  for (const frag of who) {
+    const row = ids.find((x) => norm(x.label).includes(norm(frag)));
+    if (!row || row.goals <= 0 || (cap.get(m.id) ?? 0) <= 0) { console.log(`? ${frag} on ${date}: no goal left to place`); continue; }
+    db.insert(schema.events).values({ matchId: m.id, playerId: row.pid, type: "gol", minute: null, assistId: null, sort: sort++ }).run();
+    row.goals--; cap.set(m.id, cap.get(m.id)! - 1); placed++;
+  }
+}
+// 3b. spread the rest: each scorer's goals go to successive matches with capacity (round-robin over the season)
 const order = matches.map((m) => m.id);
 let cursor = 0;
 for (const { goals, pid, label } of ids) {
