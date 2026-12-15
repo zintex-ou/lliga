@@ -33,7 +33,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     .sort((a, b) => matchDate(b).localeCompare(matchDate(a)) || b.round.number - a.round.number).slice(0, 5)
     .map((x) => { const home = x.homeId === teamId; const gf = home ? x.homeGoals! : x.awayGoals!, ga = home ? x.awayGoals! : x.homeGoals!; return { id: x.id, round: x.round.number, date: matchDate(x), home: tinfo(x.home), away: tinfo(x.away), homeGoals: x.homeGoals, awayGoals: x.awayGoals, r: gf > ga ? "W" : gf < ga ? "L" : "D" }; });
   const table = standings(m.home.groupId);
-  const pos = (teamId: number) => { const i = table.findIndex((r) => r.team.id === teamId); const r = table[i]; return r ? { pos: i + 1, pj: r.pj, pts: r.pts, gf: r.gf, gc: r.gc } : null; };
+  const before = played && m.round.number > 1 ? standings(m.home.groupId, m.round.number - 1) : null; // table before this round, for "moved up/down"
+  const pos = (teamId: number) => { const i = table.findIndex((r) => r.team.id === teamId); const r = table[i]; const pi = before ? before.findIndex((x) => x.team.id === teamId) : -1; return r ? { pos: i + 1, pj: r.pj, pts: r.pts, gf: r.gf, gc: r.gc, prevPos: pi >= 0 ? pi + 1 : null } : null; };
   const referee = m.refereeId ? db.select().from(schema.referees).where(eq(schema.referees.id, m.refereeId)).get()?.name ?? null : null;
   const h2h = headToHead(m.home, m.away);
   return NextResponse.json({
