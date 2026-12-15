@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { db, schema } from "@/db";
 import { eq } from "drizzle-orm";
-import { matchDetails, matchDate } from "@/lib/stats";
+import { matchDetails, matchDate, loadGroup, standings } from "@/lib/stats";
 import { headToHead } from "@/lib/records";
 
 export const dynamic = "force-dynamic";
@@ -26,6 +26,14 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
     const row = (x: { a: typeof apps[number]; p: P }) => ({ ...pinfo(x.p), entered: x.a.entered, conceded: x.a.conceded });
     return { titulars: list.filter((x) => x.a.role === "titular").sort(byDorsal).map(row), suplents: list.filter((x) => x.a.role !== "titular").sort(byDorsal).map(row) };
   };
+  // recent form of both teams in this group (last 5 played, newest first) and their table position
+  const group = loadGroup(m.home.groupId);
+  const form = (teamId: number) => group.matches
+    .filter((x) => (x.homeId === teamId || x.awayId === teamId) && (x.status === "played" || x.status === "walkover") && x.homeGoals != null && x.id !== m.id && matchDate(x) <= matchDate(m))
+    .sort((a, b) => matchDate(b).localeCompare(matchDate(a)) || b.round.number - a.round.number).slice(0, 5)
+    .map((x) => { const home = x.homeId === teamId; const gf = home ? x.homeGoals! : x.awayGoals!, ga = home ? x.awayGoals! : x.homeGoals!; return { id: x.id, round: x.round.number, date: matchDate(x), home: tinfo(x.home), away: tinfo(x.away), homeGoals: x.homeGoals, awayGoals: x.awayGoals, r: gf > ga ? "W" : gf < ga ? "L" : "D" }; });
+  const table = standings(m.home.groupId);
+  const pos = (teamId: number) => { const i = table.findIndex((r) => r.team.id === teamId); const r = table[i]; return r ? { pos: i + 1, pj: r.pj, pts: r.pts, gf: r.gf, gc: r.gc } : null; };
   const referee = m.refereeId ? db.select().from(schema.referees).where(eq(schema.referees.id, m.refereeId)).get()?.name ?? null : null;
   const h2h = headToHead(m.home, m.away);
   return NextResponse.json({
@@ -36,6 +44,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
       return { id: e.id, type: e.type, minute: e.minute, teamId: p?.teamId ?? null, playerId: e.playerId, player: full(p), playerShort: short(p), assistId: e.assistId, assist: full(a), assistShort: short(a) };
     }) : [],
     lineups: played ? { home: lineup(m.homeId), away: lineup(m.awayId) } : null,
+    form: { home: form(m.homeId), away: form(m.awayId) }, table: { home: pos(m.homeId), away: pos(m.awayId), teams: table.length },
     h2h: {
       wins: { home: h2h.meetings.length ? h2h.wa : 0, away: h2h.wb, draws: h2h.d }, goals: { home: h2h.ga, away: h2h.gb },
       meetings: h2h.meetings.filter((x) => x.id !== m.id).slice(0, 8).map((x) => ({ id: x.id, season: x.season.name, date: matchDate(x), home: tinfo(x.home), away: tinfo(x.away), homeGoals: x.homeGoals, awayGoals: x.awayGoals })),
