@@ -1,4 +1,4 @@
-// Season 2025-26 goals of CF Fogars Veterans from the old league site's scorer table (Wayback snapshot of 2026-06-08).
+// Season 2025-26 goals of CF Fogars Veterans from the old league site's scorer table (Wayback snapshot of 2026-06-08; Zinchenko and Andreev corrected to 7 from the club's own count).
 // Players are linked to this season's identities (same name/surname/dob) so career totals merge; goals are spread over the
 // season's matches as automatic events (sort >= 100, no minute) exactly like the live scorer sync does. Re-runnable.
 import { db, schema } from "../src/db";
@@ -9,7 +9,7 @@ const SEASON = "2025-26";
 const ROWS: [number, string | null, string, string][] = [
   [24, null, "Didac", "Filigrana Berruezo"],
   [10, "Balleste Da Silva", "Miquel", "Balleste Da Silva"],
-  [6, "Zinchenko", "Ievgen", "Zinchenko"],
+  [7, "Zinchenko", "Ievgen", "Zinchenko"],
   [5, "Chaara", "Younes", "Chaara"],
   [4, null, "Miroslav", "Tynkaliuk"],
   [4, "Reutsa", "Denys", "Reutsa"],
@@ -18,7 +18,7 @@ const ROWS: [number, string | null, string, string][] = [
   [3, null, "Nikita", "Kuno"],
   [3, "Hlot", "Viacheslav", "Hlot"],
   [3, null, "Santiago Leonnel", "Aguirre"],
-  [3, "Andreev", "Alexander", "Andreev"],
+  [7, "Andreev", "Alexander", "Andreev"],
   [2, "Padaliuk", "Oleksandr", "Padaliuk"],
   [2, "Ignatov", "Krasimir", "Ignatov"],
   [2, "Ait Belqass", "Abdelkarim", "Ait Belqass"],
