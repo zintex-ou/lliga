@@ -8,7 +8,7 @@ const GOALS: [string, "gol" | "gol_pen", number | null, string | null][] = [
   ["Poliakov", "gol", 90, null],
 ];
 // [player, type, minute]
-const CARDS: [string, "groga" | "vermella" | "segona_groga", number | null][] = [];
+const CARDS: [string, "groga" | "vermella" | "segona_groga", number | null][] = [["Delgado", "groga", null]];
 const TITULARS = ["Zinchenko", "Stoiachenko", "Farafontov", "Delgado", "Hlot", "Coloma", "Cuerva", "Stovban", "Zamora", "Franco Rodriguez", "Miquel Balleste"];
 const SUPLENTS = ["Poliakov", "Errouchani"]; // entered
 const BENCH = ["Segui", "Ortiz", "Ait Belqass", "Ignatov", "Reutsa"]; // did not play
