@@ -168,7 +168,8 @@ async function syncGolejadors() {
       if (r.length === 1 && r[0] && !/gols?$/i.test(r[0]) && !/TAULA DE GOLEJADORS/i.test(r[0])) { team = findTeam(g.id, r[0]) ?? null; if (!team) console.log(`✗ team not found: ${r[0]}`); continue; }
       if (!team || r.length < 2) continue;
       const gm = r[1].match(/(\d+)\s*gol/i); if (!gm) continue;
-      const target = Number(gm[1]); const full = r[0];
+      const target = Number(gm[1]); const full = r[0].trim();
+      if (!full || !/[a-záéíóúñç]/i.test(full)) { console.log(`✗ scorer row without a name in ${team.name} (${r[1]})`); continue; }
       let p = findPlayer(team.id, full);
       if (!p) { p = addPlayer(team.id, full); added++; console.log(`  + ${p.surname}, ${p.name} (${team.name})`); }
       // played matches of this team, newest first
