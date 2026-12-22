@@ -2,7 +2,7 @@
 import { db, schema } from "../src/db";
 import { eq, and, like } from "drizzle-orm";
 const fog = db.select().from(schema.teams).all().find((t) => /fogars/i.test(t.name))!;
-const dup = db.select().from(schema.players).where(and(eq(schema.players.teamId, fog.id), eq(schema.players.name, "José"), like(schema.players.surname, "Franco Rodr%"))).get();
+const dup = db.select().from(schema.players).where(and(eq(schema.players.teamId, fog.id), like(schema.players.name, "%José%"), like(schema.players.surname, "Franco Rodr%"))).all().find((p) => !/Delyhonny/i.test(p.surname));
 const real = db.select().from(schema.players).where(and(eq(schema.players.teamId, fog.id), like(schema.players.surname, "%Delyhonny%"))).get();
 if (!dup || !real) throw new Error(`dup=${dup?.id} real=${real?.id}`);
 const evs = db.select().from(schema.events).where(eq(schema.events.playerId, dup.id)).all();
